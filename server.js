@@ -7,16 +7,32 @@ const subs = new Map();    // "games/ABCDE" -> Set of sockets
 const hist = new Map();    // "games/ABCDE" -> last chat messages
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
-const base = path.join(__dirname, "public");
+// Find the folder that holds index.html (public/, next to server.js, or a nested copy from a ZIP upload)
+function findBase() {
+  const skip = new Set(["node_modules", ".git"]);
+  const queue = [[__dirname, 0]];
+  const candidates = [];
+  while (queue.length) {
+    const [dir, depth] = queue.shift();
+    if (fs.existsSync(path.join(dir, "index.html"))) candidates.push(dir);
+    if (depth >= 3) continue;
+    let items = []; try { items = fs.readdirSync(dir, { withFileTypes: true }); } catch {}
+    items.forEach(d => { if (d.isDirectory() && !skip.has(d.name)) queue.push([path.join(dir, d.name), depth + 1]); });
+  }
+  return candidates.find(d => path.basename(d) === "public") || candidates[0] || path.join(__dirname, "public");
+}
+const base = findBase();
+console.log("Serving the game from: " + base);
 const server = http.createServer((req, res) => {
   let u; try { u = decodeURIComponent((req.url || "/").split("?")[0]); } catch { u = "/"; }
   if (u === "/") u = "/index.html";
-  let f = path.normalize(path.join(base, u));
+  const f = path.normalize(path.join(base, u));
   if (!f.startsWith(base)) { res.writeHead(403); return res.end("Forbidden"); }
-  // if the page was left next to server.js instead of inside /public, still serve it
-  if (u === "/index.html" && !fs.existsSync(f) && fs.existsSync(path.join(__dirname, "index.html"))) f = path.join(__dirname, "index.html");
   fs.readFile(f, (err, data) => {
-    if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+    if (err) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      return res.end(u === "/index.html" ? "index.html was not found on the server. Looked in: " + base : "Not found");
+    }
     const ext = path.extname(f);
     res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream", "Cache-Control": (u === "/sw.js" || u === "/index.html") ? "no-cache" : "public, max-age=86400" });
     res.end(data);
