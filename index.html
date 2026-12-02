@@ -1,0 +1,344 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070a1a"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Business"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Business Rajahmundry – Multiplayer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4f1ff;--gold:#ffd24a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2b1666,#070a1a 62%) #070a1a;color:var(--ink);font:700 15px Rajdhani,system-ui,sans-serif;overflow-x:hidden}
+.big,h1{font-family:Bungee,Impact,sans-serif}
+#stars{position:fixed;inset:0;pointer-events:none}.st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s infinite alternate}
+@keyframes tw{to{opacity:.1;transform:scale(.4)}}
+#lobby{position:relative;max-width:460px;margin:0 auto;padding:7vh 18px;text-align:center}
+.title{font-family:Bungee,Impact,sans-serif;font-size:clamp(32px,9vw,56px);line-height:1.05;margin:0 0 6px;background:linear-gradient(90deg,#ffd24a,#ff3d8b,#34e0ff,#ffd24a);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+@keyframes sh{to{background-position:300%}}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid #3b3f8f;background:#0d1130;color:var(--ink);margin:6px 0}
+.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 18px;color:#190b00;background:linear-gradient(#ffe27a,#ffa400);box-shadow:0 0 18px #ffb80088,0 4px 0 #a86100}
+.btn:active{box-shadow:0 1px 0 #a86100}.btn:disabled{filter:grayscale(1) brightness(.6)}
+.btn.alt{background:linear-gradient(#7af0ff,#1b9bd6);box-shadow:0 0 18px #34e0ff66,0 4px 0 #0b5a80}
+.btn.red{color:#fff;background:linear-gradient(#ff8fb4,#e0145a);box-shadow:0 4px 0 #8c0a38}
+.btn.go{font-family:Bungee,Impact,sans-serif;font-size:20px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 34px #ffd24a,0 4px 0 #a86100}}
+#game{position:relative;display:none;gap:12px;padding:8px;max-width:1400px;margin:0 auto;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+#stage{width:min(98vw,86vh,860px);perspective:1400px;transition:transform 1s}#stage.zoom{transform:none}#stage.shake{animation:shk .5s}
+@keyframes shk{20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(5px,5px)}}
+#board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template:repeat(11,minmax(0,1fr))/repeat(11,minmax(0,1fr));transform-style:preserve-3d;border-radius:18px;background:#0b0f2c;box-shadow:0 40px 80px #000,0 0 70px #7a3cff77;transform:rotateX(30deg)}
+@keyframes sway{from{transform:rotateX(31deg) rotateZ(-1deg)}to{transform:rotateX(28deg) rotateZ(1deg)}}
+.tile{position:relative;border:1px solid #ffffff2a;background:linear-gradient(160deg,#1c2268,#10143a);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--t)*.18);line-height:1.05;transform-style:preserve-3d;cursor:pointer;padding:2px}
+.tile b{font-size:1em}.em{font-size:1.9em}.band{position:absolute;left:0;right:0;top:0;height:20%}
+.own{position:absolute;right:2px;bottom:2px;width:calc(var(--t)*.2);height:calc(var(--t)*.2);border-radius:50%;box-shadow:0 0 8px currentColor}
+.hs{position:absolute;left:1px;bottom:0;font-size:1.3em}
+.corner{background:linear-gradient(135deg,#7a2cff,#ff3d8b);font-size:calc(var(--t)*.16)}.corner .em{font-size:2.4em}
+.tk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transform-style:preserve-3d}
+.w{--h:calc(var(--t)*.31);width:calc(var(--t)*.62);height:calc(var(--t)*.62);margin:0 calc(var(--t)*-.12);transform-style:preserve-3d;transform:translateZ(calc(var(--t)*.32)) rotateX(-32deg)}
+.w.cur{animation:bob .9s ease-in-out infinite alternate}.w.hop{animation:hop .22s}
+@keyframes bob{to{transform:translateZ(calc(var(--t)*.6)) rotateX(-32deg)}}
+@keyframes hop{50%{transform:translateZ(calc(var(--t)*1.1)) rotateX(-32deg)}}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 4s linear infinite}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.cube i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:normal calc(var(--t)*.3) Bungee,Impact,sans-serif;color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));border:2px solid #fffb;box-shadow:inset 0 0 10px #fff9,0 0 14px var(--c)}
+.cube i:nth-child(1){transform:translateZ(var(--h))}.cube i:nth-child(2){transform:rotateY(90deg) translateZ(var(--h))}.cube i:nth-child(3){transform:rotateY(180deg) translateZ(var(--h))}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(var(--h))}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(var(--h))}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(var(--h))}
+#center{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;gap:3%}
+.logo{font-family:Bungee,Impact,sans-serif;font-size:calc(var(--t)*.9);line-height:1;background:linear-gradient(90deg,#ffd24a,#ff3d8b,#34e0ff,#ffd24a);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 4s linear infinite}
+.ring{position:absolute;width:55%;aspect-ratio:1;border-radius:50%;border:3px dashed #ffd24a55;animation:rot 24s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+#cn{font-size:calc(var(--t)*.34);position:relative}
+#side{width:min(98vw,350px);display:flex;flex-direction:column;gap:10px}
+.card{background:linear-gradient(#171c52dd,#0d1130dd);border:1px solid #ffffff2a;border-radius:16px;padding:10px}
+.pl{position:relative;display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px}
+.pl.on{background:#ffd24a22;box-shadow:inset 0 0 0 2px var(--gold),0 0 16px #ffd24a66}.pl.out{opacity:.35;text-decoration:line-through}
+.sw{width:22px;height:22px;border-radius:5px;background:var(--c);box-shadow:0 0 10px var(--c)}.cash{margin-left:auto;font-family:Bungee,Impact,sans-serif;color:var(--gold)}
+.fl{position:absolute;right:10px;top:0;font-family:Bungee,Impact,sans-serif;animation:up 1.4s forwards}@keyframes up{to{transform:translateY(-34px);opacity:0}}
+#act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#log{max-height:130px;overflow:auto;font-size:13px;opacity:.9}
+#dfx{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#000a,#000e);pointer-events:none}#dfx.on{display:flex}
+.dc{display:flex;gap:64px;margin:34px;perspective:700px}.die{width:110px;height:110px;position:relative;transform-style:preserve-3d}
+.die u{position:absolute;inset:0;border-radius:16px;background:linear-gradient(135deg,#fff,#c9d2ff);display:grid;grid:repeat(3,1fr)/repeat(3,1fr);padding:14px;box-shadow:inset 0 0 14px #0005}
+.die u i{border-radius:50%;margin:12%}.die u i.on{background:radial-gradient(circle at 35% 30%,#666,#000)}
+#dwho{font-size:26px;color:#fff}#dnum{font-size:clamp(70px,22vw,140px);color:var(--gold);text-shadow:0 0 30px #ff3d8b,0 0 60px #ffd24a;min-height:1.1em;animation:pop .5s}@keyframes pop{from{transform:scale(.2);opacity:0}}
+#toast{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;z-index:30;pointer-events:none;transform:translate(-50%,150%);padding:12px 20px;border-radius:14px;max-width:92vw;text-align:center;font-size:17px;box-shadow:0 0 30px #000a;background:#1b6fa8}
+#toast.show{animation:tin 4s forwards}@keyframes tin{8%,88%{transform:translate(-50%,0)}}
+#toast.gain{background:#0c8f4a}#toast.loss{background:#c4143f}#toast.buy{background:#b88300}#toast.jail{background:#6b25c9}#toast.win{background:linear-gradient(90deg,#ff3d8b,#ffd24a,#34e0ff)}
+.pt{position:fixed;z-index:40;pointer-events:none;animation:fly 1.5s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes fly{50%{transform:translate(var(--x),var(--y)) rotate(270deg)}to{transform:translate(var(--x),calc(var(--y) + 380px)) rotate(540deg);opacity:0}}
+#flash{position:fixed;inset:0;z-index:35;pointer-events:none;opacity:0}#flash.on{animation:fl .7s}@keyframes fl{20%{opacity:.55}}
+.hint{opacity:.8;margin-top:8px}
+
+/* big inputs + chat + mobile */
+#lobby{max-width:540px}
+input{font-size:20px;padding:16px;border-radius:14px}
+#nm{font-size:26px;padding:20px;text-align:center;border-color:#ffd24a}
+#rm{font-size:26px}
+#chat{display:flex;flex-direction:column;gap:8px}
+#msgs{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:17px;padding-right:4px}
+.m{padding:8px 12px;border-radius:12px;background:#ffffff14;word-break:break-word;line-height:1.25}.m b{color:var(--c)}
+#cin{display:flex;gap:8px}#cin input{margin:0;flex:1;min-width:0;font-size:19px;padding:15px}
+.qr{display:flex;gap:6px;flex-wrap:wrap}.qr button{font-size:26px;border:0;border-radius:12px;background:#ffffff1a;padding:6px 14px;cursor:pointer}
+@media(max-width:700px){
+ body{font-size:16px}#lobby{padding:4vh 14px}
+ #game{padding:4px;gap:8px}#stage{width:100vw}
+ @keyframes sway{from{transform:rotateX(25deg) rotateZ(-1deg)}to{transform:rotateX(21deg) rotateZ(1deg)}}
+ .tile{font-size:calc(var(--t)*.21)}
+ #side{width:100%;padding-bottom:110px}
+ #act{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#070a1af2 28%);justify-content:center}
+ #act .btn{flex:1 1 42%;font-size:19px;padding:16px 10px}
+ #msgs{height:190px}
+}
+
+/* smaller chat + extra mobile polish */
+html,body{overflow-x:hidden}button{touch-action:manipulation}
+#chat{padding:8px;gap:6px}#msgs{height:96px;font-size:14px;gap:4px}.m{padding:4px 8px;border-radius:9px}
+#cin input{font-size:16px;padding:9px}#cs2{padding:9px 14px;font-size:15px}
+.qr button{font-size:18px;padding:2px 9px}#chat.min #msgs,#chat.min .qr,#chat.min #cin{display:none}
+@media(max-width:700px){#msgs{height:90px}#toast{font-size:15px;padding:10px 14px}.pl{padding:4px 6px}.cash{font-size:14px}}
+@media(max-width:480px){.dc{transform:scale(.78);margin:10px 0;gap:48px}#dnum{font-size:80px}}
+
+@media(max-width:700px){#board{transform:rotateX(20deg)}#stage{width:92vw;perspective:2600px;margin:0 auto}}
+#center{min-width:0;min-height:0;overflow:hidden}#cact .btn{max-width:100%}#cin input{min-width:0;width:100%}
+@media(max-width:700px){#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+#trfx{position:fixed;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:#000b}#trfx.on{display:flex}
+.tcard{width:min(92vw,420px);max-height:90vh;overflow:auto;padding:18px;border-radius:18px;background:linear-gradient(145deg,#2a1b6e,#0d1130);border:2px solid #ffd24a88;box-shadow:0 0 50px #7a3cff}
+.tcard h2{font-family:Bungee,Impact,sans-serif;margin:0 0 8px}.tcard .chk{margin:4px 0;font-size:15px}.tcard input[type=number]{margin:6px 0}#trb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#mine{display:flex;flex-wrap:wrap;gap:6px}#mine .btn{font-size:13px;padding:8px 10px}#mine .btn:disabled{opacity:.45}
+html,body{overscroll-behavior:none}body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}
+/* v3: dice + chat in the board centre, property chips, buildings, cards */
+#center{justify-content:space-between;gap:calc(var(--t)*.06);padding:calc(var(--t)*.1) calc(var(--t)*.2);pointer-events:none}
+#center>*{pointer-events:auto}#center .ring,#center .logo{pointer-events:none}
+.logo{font-size:calc(var(--t)*.6);white-space:nowrap}
+#cn{font-size:calc(var(--t)*.3);min-height:calc(var(--t)*.4);position:relative}
+#dice{display:flex;flex-direction:column;align-items:center}
+.dc{display:flex;gap:calc(var(--t)*.8);margin:calc(var(--t)*.15) 0 calc(var(--t)*.05);perspective:600px;transform:none}
+.die{--dz:calc(var(--t)*.55);width:calc(var(--t)*1.1);height:calc(var(--t)*1.1)}
+.die u{border-radius:calc(var(--t)*.18);padding:calc(var(--t)*.12)}
+#dnum{font-size:calc(var(--t)*.75);min-height:1em;line-height:1;margin:0}
+#cact{display:flex;gap:calc(var(--t)*.15);flex-wrap:wrap;justify-content:center;min-height:calc(var(--t)*.9);align-items:center}
+#cact .btn{font-size:calc(var(--t)*.4);padding:calc(var(--t)*.14) calc(var(--t)*.4);border-radius:calc(var(--t)*.25)}
+#chat{width:100%;padding:calc(var(--t)*.08) calc(var(--t)*.12);background:#0009;border:1px solid #ffffff22;border-radius:12px;display:flex;flex-direction:column;gap:3px}
+#msgs{height:calc(var(--t)*1.5);font-size:max(11px,calc(var(--t)*.25));gap:2px}.m{padding:2px 6px;border-radius:7px}
+#cin input{font-size:16px;padding:3px 8px;border-radius:8px;margin:0}#cs2{font-size:max(12px,calc(var(--t)*.26));padding:3px 12px;border-radius:9px}
+.qr button{font-size:max(14px,calc(var(--t)*.32));padding:0 7px}
+.hs{left:50%;bottom:8%;transform:translateX(-50%) translateZ(calc(var(--t)*.12)) rotateX(-30deg);line-height:1;text-shadow:0 4px 6px #000}
+.bk{position:absolute;left:2px;top:22%;font-size:1.1em;color:#ffd24a}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px 6px 34px}.chip{font-size:12px;padding:2px 7px;border-radius:999px;background:#ffffff14;border-left:5px solid var(--g)}
+#act:empty{display:none}
+select{font:inherit;font-size:16px;width:100%;padding:14px;border-radius:14px;border:2px solid #3b3f8f;background:#0d1130;color:var(--ink);margin:6px 0}
+.lbl{text-align:left;opacity:.8;font-size:13px;margin-top:8px}
+.chk{display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0;font-size:16px}.chk input{width:auto;margin:0;transform:scale(1.5)}
+#cardfx{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:#000a;perspective:900px}#cardfx.on{display:flex}
+.cd{width:min(82vw,340px);padding:26px 20px;border-radius:20px;text-align:center;border:3px solid #fff8;background:linear-gradient(145deg,var(--cc),#1a0a3a);box-shadow:0 0 60px #000,0 0 40px var(--cc);animation:flip .9s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes flip{from{transform:translateY(110vh) rotateY(180deg) scale(.4)}to{transform:none}}
+.cd h2{font-family:Bungee,Impact,sans-serif;margin:0 0 10px;font-size:24px}.cd p{font-size:22px;margin:8px 0}.cd small{opacity:.7}
+</style></head><body>
+<div id="stars"></div>
+<div id="lobby"><h1 class="title">BUSINESS<br>RAJAHMUNDRY</h1>
+<p>Buy cities. Build empires. Bankrupt your friends.<br>2–8 players · each on their own device</p>
+<input id="nm" maxlength="12" placeholder="Your name"><div style="opacity:.85;margin:10px 0 2px">💰 Every player starts with ₹1500</div>
+
+<label class="chk"><input type="checkbox" id="dbx"> Extra roll when you throw doubles</label><button class="btn go" id="create">CREATE ROOM</button><p class="big" style="font-size:13px;opacity:.7;margin:20px 0 0">— OR JOIN A FRIEND —</p><input id="rm" maxlength="12" placeholder="Enter room code" style="text-transform:uppercase;text-align:center;letter-spacing:4px">
+<button class="btn alt go" id="join">JOIN ROOM</button><p id="err" style="color:#ff8fb4"></p><button class="btn" id="inst" style="display:none;margin-top:10px">📲 INSTALL APP</button><p id="iosh" style="display:none;opacity:.85">📲 On iPhone: tap Share, then “Add to Home Screen”.</p></div>
+<div id="game"><div id="stage"><div id="board"><div id="center"><div class="ring"></div><div class="logo">BUSINESS INDIA</div><div id="cn"></div>
+<div id="dice"><div class="dc"><div class="die" id="d0"></div><div class="die" id="d1"></div></div><div id="dnum" class="big"></div></div>
+<div id="cact"></div>
+<div id="chat"><div class="big" style="font-size:10px;opacity:.7;cursor:pointer" onclick="this.parentNode.classList.toggle('min')">CHAT ▾</div><div id="msgs"></div>
+<div class="qr"><button onclick="sendChat('😂')">😂</button><button onclick="sendChat('🔥')">🔥</button><button onclick="sendChat('💰')">💰</button><button onclick="sendChat('😡')">😡</button><button onclick="sendChat('👏')">👏</button></div>
+<div id="cin"><input id="ci" maxlength="140" placeholder="Type a message…" autocomplete="off"><button class="btn" id="cs2">SEND</button></div></div></div></div></div>
+<div id="side"><div class="card"><div class="big" style="font-size:13px;opacity:.7">ROOM CODE <span id="rc" style="color:var(--gold);font-size:22px;letter-spacing:3px"></span> <button class="btn alt" style="padding:4px 10px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText(room);toast('Room code copied','gain')">COPY</button> <button class="btn" style="padding:4px 10px;font-size:13px" onclick="share()">INVITE</button></div><div id="pl"></div><div id="act"></div><div class="hint" id="hint"></div></div><div class="card"><div class="big" style="font-size:12px;opacity:.7;margin-bottom:6px">MY ACTIONS</div><div id="mine"></div></div>
+<div class="card" id="log"></div>
+</div></div>
+<div id="cardfx" onclick="this.classList.remove('on')"></div><div id="trfx"></div>
+<div id="toast"></div><div id="flash"></div>
+<script>
+const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms)),cl=o=>JSON.parse(JSON.stringify(o)),r6=()=>1+Math.floor(Math.random()*6),esc=x=>String(x).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const CLR=["#ff3d3d","#34e0ff","#7dff5a","#ffd24a","#ff3dd8","#ff8a1f","#a77bff","#f2f2f2"],GC=["#ff4d4d","#ff9d2e","#ffe14a","#4ade80","#38bdf8","#c084fc"];
+const NM={S:"START",J:"Central Jail",D:"Darbar Cafe",R:"Babai Gari Illu",ch:"Chance",cc:"Community Chest",it:"Income Tax",wt:"Wealth Tax"},EM={S:"🚩",J:"⛓️",D:"☕",R:"🏠",ch:"❓",cc:"🎁",it:"🧾",wt:"💎"},UE={"Railway":"🚆","Water Works":"🚰","Electric Company":"💡","Air India":"✈️","Motor Boat":"🚤","BEST":"🚌"};
+const L=["c:Alcot Gardens","c:Bommuru","cc","c:Danavaipeta","u:Railway","c:Diwancheruvu","ch","c:Dowleswaram","c:Hukampeta"],TP=["c:Innispeta","c:Kadiam","it","c:Kadiyapulanka","ch","u:Water Works","c:Konthamuru","c:Lalacheruvu","cc"],RT=["c:Mangalavaripeta","ch","c:Morampudi","u:Electric Company","c:Prakasam Nagar","cc","c:Pushkar Ghat","wt","u:Air India"],BT=["c:Rajanagaram","cc","c:Syamala Nagar","u:Motor Boat","ch","c:Tilak Road","u:BEST","cc","ch"];
+let ci=0;const G=[[],[],[],[],[],[]];
+const T=["S",...L,"J",...TP,"D",...RT,"R",...BT].map((x,i)=>{const [k,n]=x.split(":"),t={k,n:n||NM[k],e:EM[k]||UE[n]};if(k=="c"){t.p=Math.round((2000+ci*6000/17)/100)*100;t.g=Math.floor(ci/3);t.r=Math.round(t.p/10);G[t.g].push(i);ci++}if(k=="u")t.p=3500;return t});
+const CH=[["Startup idea flopped. Pay ₹100",-100],["Godavari flood relief donation. Pay ₹60",-60],["Caught without a ticket – off to Central Jail!","J"],["Challan for riding without a helmet. Pay ₹80",-80],["Mango export order delayed. Pay ₹50",-50],["Temple festival donation. Pay ₹70",-70],["Pushkaralu tourism boom! Collect ₹250",250],["Your food stall goes viral! Collect ₹150",150],["Surprise bonus from the boss. Collect ₹100",100],["Paddy harvest sold at a great price! Collect ₹200",200],["Jackpot in the Sankranti lucky draw! Collect ₹300",300]];
+const CC=[["Grand lottery prize! Collect ₹250",250],["It is your birthday! Collect ₹20 from every player","B"],["Best Entrepreneur award. Collect ₹150",150],["Income tax refund. Collect ₹80",80],["Sold old gold jewellery. Collect ₹200",200],["Fake invoice scam – Central Jail!","J"],["Advance income tax due. Pay ₹100",-100],["Repairs on your property. Pay ₹90",-90],["School fees and medicines. Pay ₹120",-120],["Wedding celebration. Pay ₹100",-100],["Won the Godavari boat race! Collect ₹120",120]];
+const K=20,sc=a=>a.map(c=>[c[0].replace(/₹(\d+)/g,(m,n)=>"₹"+n*K),typeof c[1]=="number"?c[1]*K:c[1]]),CHs=sc(CH),CCs=sc(CC);
+const gp=i=>i==0?[11,1]:i<=10?[11-i,1]:i<=20?[1,i-9]:i<=30?[i-19,11]:[11,41-i];
+const own=(s,g,p)=>G[g].every(k=>s.O[k]&&s.O[k].o==p);
+function rent(s,pos,sum){const o=s.O[pos],t=T[pos];if(o.m)return 0;let r;if(t.k=="u"){let c=0;for(const k in s.O)if(T[k].k=="u"&&s.O[k].o==o.o)c++;r=c*sum*80}else r=o.h?t.r*[1,3,8,14,22][o.h]:t.r*(own(s,t.g,o.o)?2:1);return s.P[o.o].j>=0?Math.round(r/2):r}
+/* ---- game logic (runs on the active player's device, result is synced) ---- */
+const BL=[{n:"House",e:"🏠"},{n:"Villa",e:"🏡"},{n:"Apartment",e:"🏢"},{n:"Hotel",e:"🏨"}];
+function ev(s,t,k,p,cd){s.ev={t,k,p:p==null?-1:p,n:(s.ev?s.ev.n:0)+1,cd:cd||""};s.log.push(t);if(s.log.length>40)s.log.shift()}
+function pay(s,i,amt,to){const p=s.P[i],cr=to!=null&&to>=0;
+ while(p.cash<amt){const b=Object.keys(s.O).find(k=>s.O[k].o==i&&s.O[k].h>0);
+  if(b){const o=s.O[b],c=Math.round(T[b].p*[.25,.35,.5,.75][o.h-1]/100)*100;o.h--;p.cash+=Math.round(c/2);s.log.push(p.n+" sold a building in "+T[b].n);continue}
+  const m=Object.keys(s.O).find(k=>s.O[k].o==i&&!s.O[k].m);
+  if(m){s.O[m].m=1;p.cash+=Math.round(T[m].p/2);s.log.push(p.n+" mortgaged "+T[m].n+" to raise cash");continue}
+  break}
+ const g=Math.min(p.cash,amt);p.cash-=g;if(cr)s.P[to].cash+=g;
+ if(g<amt){p.out=1;p.cash=0;for(const k in s.O)if(s.O[k].o==i){if(cr){const o=s.O[k],q=s.P[to];o.o=to;o.h=0;if(o.m)q.cash-=Math.min(q.cash,Math.round(T[k].p/2*.1))}else delete s.O[k]}
+  s.log.push("💀 "+p.n+" is BANKRUPT!"+(cr?" All properties go to "+s.P[to].n:""))}}
+function endT(s){const al=s.P.filter(p=>!p.out);if(s.multi&&al.length<2){s.ph="over";s.win=s.P.findIndex(p=>!p.out);ev(s,"🏆 "+s.P[s.win].n+" wins the empire!","win",s.win);return}
+ const p=s.P[s.cur];if(s.xdbl&&!p.out&&p.j<0){s.ph="roll";s.xdbl=false;return}
+ let m="";for(const k in s.O){const o=s.O[k];if(o.o==s.cur&&o.t>0&&o.b!==s.tn){o.t--;if(o.t==0){if(s.bk=="take"){m+=" 🏦 The Bank occupies "+T[k].n+"!";delete s.O[k]}else m+=" "+T[k].n+" is now fully "+p.n+"’s."}}}
+ if(m)ev(s,(s.ev?s.ev.t+" ·":"")+m,s.bk=="take"?"jail":"gain",s.cur);
+ s.tn=(s.tn||0)+1;s.dbl=0;s.xdbl=false;do{s.cur=(s.cur+1)%s.P.length}while(s.P[s.cur].out);s.ph="roll"}
+function jail(s,p){p.pos=10;p.j=0;s.dbl=0;s.xdbl=false;s.roll.jump=10}
+function land(s,sum){const i=s.cur,p=s.P[i],t=T[p.pos],k=t.k;s.ph="act";
+ if(k=="c"||k=="u"){const o=s.O[p.pos];if(!o){if(!p.lp)ev(s,p.n+" lands on "+t.n+" (₹"+t.p+") – can buy only after completing one round","info",i);else if(p.cash>=t.p){s.ph="buy";ev(s,p.n+" lands on "+t.n+" – for sale ₹"+t.p,"info",i)}else ev(s,p.n+" lands on "+t.n+" but cannot afford ₹"+t.p,"info",i)}
+  else if(o.o!=i){const r=rent(s,p.pos,sum);if(!r)ev(s,t.n+" is mortgaged – no rent for "+p.n,"info",i);else{pay(s,i,r,o.o);ev(s,p.n+" pays ₹"+r+" rent to "+s.P[o.o].n,"loss",i)}}else ev(s,p.n+" is home at "+t.n,"info",i)}
+ else if(k=="ch"||k=="cc"){const c=(k=="ch"?CHs:CCs)[sum-2],d=c[1];
+  if(d=="J"){jail(s,p);ev(s,p.n+": "+c[0],"jail",i,k);endT(s);return}
+  if(d=="B")s.P.forEach((q,j)=>{if(j!=i&&!q.out)pay(s,j,400,i)});else if(d>0)p.cash+=d;else pay(s,i,-d,null);
+  ev(s,p.n+": "+c[0],d=="B"||d>0?"gain":"loss",i,k)}
+ else if(k=="it"){pay(s,i,2000,null);ev(s,p.n+" pays ₹2000 income tax","loss",i)}
+ else if(k=="wt"){let w=600;for(const x in s.O)if(s.O[x].o==i&&T[x].k=="c")w+=s.O[x].h==4?800:s.O[x].h*400;w=Math.min(w,4000);pay(s,i,w,null);ev(s,p.n+" pays ₹"+w+" wealth tax","loss",i)}
+ else if(k=="D"){s.P.forEach((q,j)=>{if(j!=i&&!q.out)pay(s,i,200,j)});ev(s,p.n+" treats everyone at Darbar Cafe (₹200 each)","loss",i)}
+ else if(k=="R"){s.P.forEach((q,j)=>{if(j!=i&&!q.out)pay(s,j,400,i)});ev(s,p.n+" rests at Babai Gari Illu – collects ₹400 from each!","gain",i)}
+ else if(k=="J")ev(s,p.n+" is just visiting Central Jail","info",i);
+ else ev(s,p.n+" is back at START","info",i);
+ if(s.ph!="buy")endT(s)}
+function doRoll(s){const i=s.cur,p=s.P[i],a=r6(),b=r6(),sum=a+b,from=p.pos,d=a==b;let x=d&&!!s.dbx;s.roll={q:(s.roll?s.roll.q:0)+1,pi:i,a,b,from,steps:0,jump:null};s.xdbl=false;
+ if(p.j>=0){if(d){p.j=-1;x=false;s.log.push(p.n+" rolled a double and breaks out!")}else{p.j++;if(p.j>=3){pay(s,i,1000,null);p.j=-1;s.log.push(p.n+" pays ₹1000 and leaves jail")}else{ev(s,p.n+" stays in Central Jail ("+p.j+"/3)","jail",i);endT(s);return}}}
+ else if(x&&++s.dbl>=3){jail(s,p);ev(s,p.n+" rolled 3 doubles – Central Jail!","jail",i);endT(s);return}
+ p.pos=(from+sum)%40;if(from+sum>=40){p.cash+=2000;p.lp=1;s.log.push(p.n+" passed START +₹2000")}
+ s.roll.steps=sum;s.xdbl=x;land(s,sum)}
+function canBuild(s,k,pi){const o=s.O[k],t=T[k];if(!o||o.o!=pi||o.m||t.k!="c"||o.h>=4)return 0;const my=G[t.g].filter(x=>s.O[x]&&s.O[x].o==pi);if(my.length<2||my.some(x=>s.O[x].m)||!my.every(x=>s.O[x].h>=o.h))return 0;return Math.round(t.p*[.25,.35,.5,.75][o.h]/100)*100}
+function build(s,k){const c=canBuild(s,k,s.cur),p=s.P[s.cur],o=s.O[k];if(!c||p.cash<c)return false;p.cash-=c;o.h++;ev(s,p.n+" builds a "+BL[o.h-1].n+" in "+T[k].n+"! "+BL[o.h-1].e,"buy",s.cur)}
+/* ---- mortgage, auction, trade ---- */
+function mortOK(s,k){const t=T[k],o=s.O[k];return o&&!o.m&&!o.h&&(t.k!="c"||G[t.g].every(x=>!s.O[x]||!s.O[x].h))}
+function mort(s,k){const p=s.P[s.cur],v=Math.round(T[k].p/2);if(s.ph!="roll"||!s.O[k]||s.O[k].o!=s.cur||!mortOK(s,k))return false;s.O[k].m=1;p.cash+=v;ev(s,p.n+" mortgages "+T[k].n+" for ₹"+v,"gain",s.cur)}
+function redeem(s,k){const o=s.O[k],p=s.P[s.cur],c=Math.round(T[k].p/2*1.1);if(s.ph!="roll"||!o||o.o!=s.cur||!o.m||p.cash<c)return false;p.cash-=c;o.m=0;ev(s,p.n+" redeems "+T[k].n+" (₹"+c+" incl. 10% interest)","info",s.cur)}
+function startAuction(x){const q=x.P[x.cur];x.ph="auction";x.au={k:q.pos,bid:0,hb:-1,n:0};ev(x,"🔨 AUCTION for "+T[q.pos].n+" – place your bids!","info",x.cur)}
+function bid(x,mi,inc){const a=x.au,p=x.P[mi];if(x.ph!="auction"||!a||!p||p.out||p.cash<a.bid+inc)return false;a.bid+=inc;a.hb=mi;a.n++;ev(x,p.n+" bids ₹"+a.bid+" for "+T[a.k].n,"info",mi)}
+function endAuction(x,key){const a=x.au;if(x.ph!="auction"||!a||a.k+":"+a.n!==key)return false;
+ if(a.hb>=0){const w=x.P[a.hb];w.cash-=a.bid;x.O[a.k]={o:a.hb,h:0};ev(x,"🔨 SOLD! "+w.n+" wins "+T[a.k].n+" for ₹"+a.bid,"buy",a.hb)}else ev(x,"No bids – "+T[a.k].n+" stays with the Bank","info",x.cur);
+ x.au=null;endT(x)}
+function acceptTrade(x){const t=x.tr;if(!t)return false;x.tr=null;const F=x.P[t.f],R=x.P[t.t];
+ const ok=!F.out&&!R.out&&t.fp.every(k=>x.O[k]&&x.O[k].o==t.f&&!x.O[k].h)&&t.tp.every(k=>x.O[k]&&x.O[k].o==t.t&&!x.O[k].h)&&F.cash>=t.fc&&R.cash>=t.tc;
+ if(!ok){ev(x,"Trade cancelled – no longer possible","info",t.t);return}
+ t.fp.forEach(k=>x.O[k].o=t.t);t.tp.forEach(k=>x.O[k].o=t.f);F.cash+=t.tc-t.fc;R.cash+=t.fc-t.tc;ev(x,"🤝 "+F.n+" and "+R.n+" completed a trade!","buy",t.f)}
+/* ---- sync ---- */
+let db,ref,me,room,S,disp=null,busy=false,acting=false,queue=[],shown={},tok={},tkc=[],tl=[],lastQ=0,lastEv=null,lastCash={},ac;
+/* ---- WebSocket connection to server.js (replaces the cloud database) ---- */
+function connect(){return new Promise((res,rej)=>{const ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://")+location.host),subs={},pend={};let id=0,chatF;
+ ws.onopen=()=>res({chat:o=>ws.send(JSON.stringify({t:"chat",...o})),onChat:f=>{chatF=f},doc:p=>({
+  get:()=>new Promise(r=>{const k=++id;pend[k]=r;ws.send(JSON.stringify({t:"get",p,k}))}),
+  set:d=>{ws.send(JSON.stringify({t:"set",p,d}));return Promise.resolve()},
+  onSnapshot:f=>{subs[p]=f;ws.send(JSON.stringify({t:"sub",p}))}})});
+ ws.onerror=()=>rej();ws.onclose=()=>toast("Disconnected from server - refresh the page","loss");
+ ws.onmessage=m=>{const x=JSON.parse(m.data);if(x.t=="got"){pend[x.k]({exists:!!x.d,data:()=>x.d});delete pend[x.k]}else if(x.t=="snap"&&subs[x.p])subs[x.p]({exists:true,data:()=>x.d});else if(x.t=="chat"&&chatF)chatF(x)}})}
+/* ---- chat + invite ---- */
+function addMsg(m){const d=document.createElement("div");d.className="m";const b=document.createElement("b");b.style.setProperty("--c",m.c||"#fff");b.textContent=m.n+": ";d.append(b,document.createTextNode(m.x));const box=$("msgs");box.appendChild(d);while(box.children.length>80)box.firstChild.remove();box.scrollTop=box.scrollHeight;
+ if(m.i!==me)beep(700,.08,"triangle");if(["😂","🔥","💰","😡","👏"].includes(m.x))burst([m.x],10)}
+function sendChat(x){x=(x||$("ci").value).trim().slice(0,140);if(!x||!db)return;const p=S&&S.P.find(q=>q.id==me);db.chat({p:"games/"+room,i:me,n:p?p.n:"?",c:p?p.c:"#fff",x});$("ci").value=""}
+function share(){const u=location.origin+"/#"+room,t="Join my Business Rajahmundry game! Room code: "+room;if(navigator.share)navigator.share({title:"Business Rajahmundry",text:t,url:u}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+" "+u);toast("Invite link copied","gain")}}
+$("cs2").onclick=()=>sendChat();$("ci").onkeydown=e=>{if(e.key=="Enter")sendChat()};
+/* ---- auto-start 15s after the 2nd player (or any later player) joins ---- */
+let cdKey=-1,cdEnd=0;
+const startGame=()=>cm(x=>{if(x.ph!="lobby"||x.P.length<2)return false;x.ph="roll";x.cur=0;x.multi=true;ev(x,"Game on! Everyone starts with ₹"+x.cash,"info",0)});
+setInterval(()=>{const s=disp;if(!s||s.ph!="lobby"||s.P.length<2)return;if(s.cdk!==cdKey){cdKey=s.cdk;cdEnd=Date.now()+15000}
+ const left=Math.max(0,Math.ceil((cdEnd-Date.now())/1000)),mi=s.P.findIndex(p=>p.id==me);$("cn").textContent="Game starts in "+left+"s… ("+s.P.length+"/8 joined)";
+ if(left==0&&!busy&&S&&S.ph=="lobby"&&mi>=0&&Date.now()-cdEnd>mi*4000)startGame()},500);
+/* ---- auction timer: closes 12s after the last bid ---- */
+let auKey="";let auEnd=0,trDraft=0;
+setInterval(()=>{const s=disp;if(!s||s.ph!="auction"||!s.au)return;const a=s.au,key=a.k+":"+a.n;if(key!==auKey){auKey=key;auEnd=Date.now()+12000}
+ const left=Math.max(0,Math.ceil((auEnd-Date.now())/1000)),mi=s.P.findIndex(p=>p.id==me);
+ $("cn").textContent="🔨 "+T[a.k].n+": "+(a.hb>=0?"₹"+a.bid+" by "+s.P[a.hb].n:"no bids")+" · "+left+"s";
+ if(left==0&&!busy&&S&&S.ph=="auction"&&mi>=0&&Date.now()-auEnd>((mi-s.cur+s.P.length)%s.P.length)*3000)cm(x=>endAuction(x,key))},500);
+/* ---- trade window ---- */
+const trTxt=(ks,c)=>(ks.map(k=>T[k].n).join(", ")||"no properties")+(c?" + ₹"+c:"");
+function trUI(){const s=disp,e=$("trfx");if(trDraft)return;const t=s&&s.tr,mi=s?s.P.findIndex(p=>p.id==me):-1;
+ if(!t||mi<0||(t.f!=mi&&t.t!=mi)){e.classList.remove("on");return}
+ e.innerHTML=`<div class="tcard"><h2>🤝 TRADE OFFER</h2><p><b>${esc(s.P[t.f].n)}</b> gives:<br>${esc(trTxt(t.fp,t.fc))}</p><p><b>${esc(s.P[t.t].n)}</b> gives:<br>${esc(trTxt(t.tp,t.tc))}</p><div id="trb"></div></div>`;e.classList.add("on");const bx=$("trb"),ok=!busy&&S&&S.v===s.v;
+ if(t.t==mi){btn("✅ Accept",()=>cm(acceptTrade),"go",bx);btn("❌ Decline",()=>cm(x=>{if(!x.tr)return false;ev(x,x.P[x.tr.t].n+" declined the trade","info",x.tr.t);x.tr=null}),"red",bx)}
+ else{$("trb").insertAdjacentHTML("beforebegin","<p>Waiting for the answer…</p>");btn("Cancel offer",()=>cm(x=>{if(!x.tr)return false;x.tr=null}),"red",bx)}
+ if(!ok)bx.querySelectorAll("button").forEach(b=>b.disabled=true)}
+function openTrade(){const s=disp,mi=s.P.findIndex(p=>p.id==me),oth=s.P.map((p,i)=>i).filter(i=>i!=mi&&!s.P[i].out);if(!oth.length||s.tr)return;trDraft=1;let to=oth[0];
+ const own=i=>Object.keys(s.O).map(Number).filter(k=>s.O[k].o==i&&!s.O[k].h).sort((a,b)=>a-b),
+ box=(i,c)=>own(i).map(k=>`<label class="chk"><input type="checkbox" class="${c}" value="${k}"> ${esc(T[k].n)}${s.O[k].m?" 💤":""}</label>`).join("")||"<i>nothing to trade (properties with buildings can’t be traded)</i>";
+ const draw=()=>{$("trfx").innerHTML=`<div class="tcard"><h2>🤝 NEW TRADE</h2><select id="trp">${oth.map(i=>`<option value="${i}"${i==to?" selected":""}>${esc(s.P[i].n)}</option>`).join("")}</select><b>You give</b>${box(mi,"gv")}<input id="gc" type="number" min="0" placeholder="Cash you give (₹)"><b>You get</b>${box(to,"gt")}<input id="tc" type="number" min="0" placeholder="Cash you ask for (₹)"><div id="trb"></div></div>`;
+  $("trp").onchange=e=>{to=+e.target.value;draw()};const bx=$("trb");
+  btn("Send offer",()=>{const pick=c=>[...document.querySelectorAll("."+c+":checked")].map(x=>+x.value),fp=pick("gv"),tp=pick("gt"),fc=Math.max(0,Math.floor(+$("gc").value||0)),tc=Math.max(0,Math.floor(+$("tc").value||0));if(!fp.length&&!tp.length&&!fc&&!tc)return;
+   trDraft=0;$("trfx").classList.remove("on");cm(x=>{if(x.tr||x.ph=="lobby"||x.ph=="over")return false;x.tr={f:mi,t:to,fp,tp,fc,tc};ev(x,x.P[mi].n+" proposes a trade to "+x.P[to].n,"info",mi)})},"go",bx);
+  btn("Cancel",()=>{trDraft=0;$("trfx").classList.remove("on");trUI()},"red",bx)};
+ $("trfx").classList.add("on");draw()}
+function mineUI(){const s=disp,e=$("mine");e.innerHTML="";if(!s||s.ph=="lobby")return;const mi=s.P.findIndex(p=>p.id==me);if(mi<0||s.P[mi].out)return;
+ const can=!busy&&S&&S.v===s.v&&s.ph=="roll"&&s.cur==mi;btn("🤝 Trade",openTrade,"alt",e);
+ Object.keys(s.O).map(Number).filter(k=>s.O[k].o==mi).sort((a,b)=>a-b).forEach(k=>{const o=s.O[k],v=Math.round(T[k].p/2);
+  if(o.m)btn("↩ Redeem "+T[k].n+" −₹"+Math.round(v*1.1),()=>cm(x=>redeem(x,k)),"alt",e);else if(mortOK(s,k))btn("🏦 Mortgage "+T[k].n+" +₹"+v,()=>cm(x=>mort(x,k)),"",e)});
+ e.querySelectorAll("button").forEach((b,i)=>{if(i>0&&!can)b.disabled=true})}
+async function cm(f){if(acting)return;acting=true;const s=cl(S);if(f(s)===false){acting=false;return}s.v=(S.v||0)+1;S=cl(s);ctl();try{await ref.set(s)}catch(e){toast("Sync error – try again","loss")}acting=false}
+const fresh=()=>({v:0,ph:"lobby",cur:0,P:[],O:{},dbl:0,roll:null,ev:null,log:[],tn:0,bk:"off",dbx:false,au:null,tr:null});
+$("nm").value=(()=>{try{return localStorage.getItem("brn")||""}catch(e){return""}})();
+async function enter(create){const n=($("nm").value.trim()||"Player").slice(0,12);try{localStorage.setItem("brn",n)}catch(e){}
+ room=create?"":$("rm").value.trim().toUpperCase().replace(/[^\w-]/g,"").slice(0,12);if(!create&&!room){$("err").textContent="Enter the room code from your host.";return}$("err").textContent="";beep(440,.1);
+ try{db=await connect()}catch(e){db=null}
+ if(!db){$("err").textContent="Cannot reach the game server. Is it running (npm start)?";return}
+ if(!me){try{me=sessionStorage.getItem("brid")||(sessionStorage.setItem("brid",Math.random().toString(36).slice(2)),sessionStorage.getItem("brid"))}catch(e){me=Math.random().toString(36).slice(2)}}
+ if(create){for(let k=0;k<6;k++){room=Math.random().toString(36).slice(2,7).toUpperCase();if(!(await db.doc("games/"+room).get()).exists)break}}
+ ref=db.doc("games/"+room);const sn=await ref.get();if(!create&&!sn.exists){$("err").textContent="Room “"+room+"” not found – check the code with your host.";return}
+ let s=sn.exists?cl(sn.data()):fresh();if(create){s.cash=1500;s.bk="off";s.dbx=$("dbx").checked}
+ if(!s.P.some(p=>p.id==me)){if(s.ph!="lobby"){$("err").textContent="That game already started – use another room code.";return}if(s.P.length>=8){$("err").textContent="Room is full (8 players).";return}
+  s.P.push({id:me,n,c:CLR[s.P.length],pos:0,cash:1500,j:-1,out:0});if(s.P.length>=2)s.cdk=(s.cdk||0)+1;s.v=(s.v||0)+1;await ref.set(s);await sleep(250);const c=(await ref.get()).data();if(!c||!c.P.some(p=>p.id==me)){$("err").textContent="Could not join - please tap Join again.";return}s=cl(c)}
+ S=s;db.onChat(addMsg);$("lobby").style.display="none";$("game").style.display="flex";mk();keepAwake();
+ ref.onSnapshot(sn=>{if(!sn.exists)return;S=cl(sn.data());queue.push(S);pump()},()=>toast("Connection lost – reload","loss"))};
+if(location.hash.length>1)$("rm").value=location.hash.slice(1).toUpperCase().replace(/[^\w-]/g,"").slice(0,12);
+$("create").onclick=()=>enter(true);$("join").onclick=()=>enter(false);
+async function pump(){if(busy)return;busy=true;try{while(queue.length){const s=queue.shift();if(disp&&s.v<=disp.v)continue;await play(s)}}finally{busy=false;ctl()}}
+async function play(s){const r=s.roll;if(disp&&r&&r.q!==lastQ){lastQ=r.q;shown[r.pi]=r.from;placeTk();await diceFx(r);await walk(r)}else{lastQ=r?r.q:0;if(!disp&&r)setDice(r)}
+ $("stage").classList.remove("zoom");const old=disp;disp=s;s.P.forEach((p,i)=>shown[i]=p.pos);render();if(old)fx(s);else lastEv=s.ev?s.ev.n:0}
+/* ---- cinematic bits ---- */
+function beep(f,d=.1,t="square",v=.04){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+function toast(t,k){const e=$("toast");e.textContent=t;e.className="";void e.offsetWidth;e.className="show "+(k||"info")}
+function burst(em,n=28){for(let i=0;i<n;i++){const e=document.createElement("span");e.className="pt";e.textContent=em[i%em.length];e.style.cssText=`left:${innerWidth/2}px;top:${innerHeight/2}px;--x:${(Math.random()-.5)*innerWidth*.9}px;--y:${-Math.random()*innerHeight*.45}px;font-size:${18+Math.random()*26}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}}
+function flash(c){const f=$("flash");f.style.background=c;f.className="";void f.offsetWidth;f.className="on"}
+function fx(s){const e=s.ev;if(!e||e.n===lastEv)return;lastEv=e.n;toast(e.t,e.k);if(e.cd)showCard(e.cd,e.t);
+ if(e.k=="gain"){burst(["🪙","💰","✨"]);beep(880,.25,"triangle")}
+ if(e.k=="buy"){burst(["🎉","✨","🏙️","🪙"],44);beep(660,.3,"triangle")}
+ if(e.k=="win"){burst(["🏆","🎊","🎉","👑"],100);beep(990,.6,"triangle")}
+ if(e.k=="jail"){flash("#a020ff");beep(90,.5,"sawtooth")}
+ if(e.k=="loss"){const st=$("stage");st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake");flash("#ff0033");beep(130,.35,"sawtooth")}}
+const PT=["....x....","x.......x","x...x...x","x.x...x.x","x.x.x.x.x","x.xx.xx.x"],FT=["","rotateY(90deg)","rotateX(90deg)","rotateX(-90deg)","rotateY(-90deg)","rotateY(180deg)"],FR={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
+["d0","d1"].forEach(id=>{$(id).innerHTML=PT.map((p,v)=>`<u style="transform:${FT[v]} translateZ(var(--dz))">${[...p].map(c=>`<i class="${c=="x"?"on":""}"></i>`).join("")}</u>`).join("")});
+function setDice(r){[r.a,r.b].forEach((v,i)=>{const d=$("d"+i);d.style.transition="none";d.style.transform=`rotateX(${FR[v][0]}deg) rotateY(${FR[v][1]}deg)`});$("dnum").textContent=r.a+r.b}
+async function diceFx(r){$("cn").textContent=S.P[r.pi].n+" rolls…";$("stage").classList.add("zoom");const n=$("dnum");n.textContent="";
+ [r.a,r.b].forEach((v,i)=>{const d=$("d"+i);d.style.transition="none";d.style.transform=`rotateX(${Math.random()*360}deg) rotateY(${Math.random()*360}deg)`;void d.offsetWidth;d.style.transition=`transform ${1.5+i*.3}s cubic-bezier(.15,.8,.2,1)`;d.style.transform=`rotateX(${FR[v][0]+720+i*360}deg) rotateY(${FR[v][1]+1080}deg)`});
+ for(let k=0;k<9;k++){beep(200+Math.random()*300,.05);await sleep(200)}
+ n.style.animation="none";void n.offsetWidth;n.style.animation="";n.textContent=(r.a+r.b)+(r.a==r.b?" ✨":"");beep(1200,.3,"triangle");await sleep(1100)}
+function showCard(k,t){const e=$("cardfx");e.innerHTML=`<div class="cd" style="--cc:${k=="ch"?"#ff8a1f":"#14b8a6"}"><h2>${k=="ch"?"❓ CHANCE":"🎁 COMMUNITY CHEST"}</h2><p>${esc(t)}</p><small>tap to close</small></div>`;e.classList.add("on");beep(500,.15,"triangle");clearTimeout(window.ct);window.ct=setTimeout(()=>e.classList.remove("on"),3800)}
+async function walk(r){const i=r.pi;for(let k=0;k<r.steps;k++){shown[i]=(shown[i]+1)%40;placeTk();const w=tok[i];w.classList.remove("hop");void w.offsetWidth;w.classList.add("hop");beep(300+k*45,.08,"triangle");await sleep(240)}
+ if(r.jump!=null&&shown[i]!=r.jump){await sleep(300);burst(["⛓️","💥"],14);shown[i]=r.jump;placeTk()}}
+/* ---- rendering ---- */
+function mk(){const b=$("board"),ro=new ResizeObserver(()=>b.style.setProperty("--t",b.clientWidth/11+"px"));ro.observe(b);
+ T.forEach((t,i)=>{const [r,c]=gp(i),d=document.createElement("div");d.className="tile"+(t.k.length==1&&t.k!="c"&&t.k!="u"?" corner":"");d.style.gridArea=r+"/"+c;
+  d.innerHTML=(t.k=="c"?`<div class="band" style="background:${GC[t.g]}"></div>`:"")+`<span class="em">${t.e||""}</span><b>${t.n}</b>${t.p?"<span>₹"+t.p+"</span>":""}<span class="own"></span><span class="hs"></span><span class="bk"></span><div class="tk"></div>`;
+  d.onclick=()=>{const o=disp&&disp.O[i];toast(t.n+(t.p?" · ₹"+t.p+" · rent ₹"+(t.r||"80×dice")+(o?" · owner "+disp.P[o.o].n+(o.h?" · "+BL[o.h-1].n:"")+(o.m?" · mortgaged 💤":""):" · unowned"):""),"info")};
+  b.appendChild(d);tkc[i]=d.querySelector(".tk");tl[i]=d})}
+function placeTk(){for(const i in tok){const p=tkc[shown[i]];if(p&&tok[i].parentNode!==p)p.appendChild(tok[i])}}
+function render(){const s=disp;$("rc").textContent=room;
+ s.P.forEach((p,i)=>{if(!tok[i]){const w=document.createElement("div");w.className="w";w.style.setProperty("--c",p.c);w.innerHTML='<div class="cube">'+`<i>${esc(p.n[0].toUpperCase())}</i>`.repeat(6)+"</div>";tok[i]=w}
+  tok[i].style.display=p.out?"none":"";tok[i].classList.toggle("cur",i==s.cur&&s.ph!="lobby")});placeTk();
+ T.forEach((t,i)=>{const o=s.O[i],d=tl[i],c=o?s.P[o.o].c:"";d.querySelector(".own").style.background=o?c:"transparent";d.style.boxShadow=o?`inset 0 0 0 3px ${c},inset 0 0 14px ${c}88`:"";
+  const hs=d.querySelector(".hs");hs.textContent=o&&o.h?BL[o.h-1].e:"";hs.style.fontSize=o&&o.h?`calc(var(--t)*${.4+o.h*.12})`:"";d.querySelector(".bk").textContent=o&&o.m?"💤":""});
+ const chips=i=>Object.keys(s.O).map(Number).filter(k=>s.O[k].o==i).sort((a,b)=>a-b).map(k=>{const o=s.O[k],t=T[k];return `<span class="chip" style="--g:${t.k=="c"?GC[t.g]:"#9aa"}">${o.h?BL[o.h-1].e+" ":""}${esc(t.n)}${o.m?" 💤":""}</span>`}).join("");
+ $("pl").innerHTML=s.P.map((p,i)=>`<div class="pw"><div class="pl${i==s.cur&&s.ph!="lobby"&&s.ph!="over"?" on":""}${p.out?" out":""}" id="pl${i}" style="--c:${p.c}"><span class="sw"></span><span>${esc(p.n)}${p.id==me?" (you)":""}${p.j>=0?" ⛓️":""}${!p.lp&&s.ph!="lobby"?" 🔒":""}</span><span class="cash">₹${p.cash}</span></div><div class="chips">${chips(i)||'<span style="opacity:.5;font-size:13px">no properties yet</span>'}</div></div>`).join("");
+ s.P.forEach((p,i)=>{const d=p.cash-(lastCash[i]==null?p.cash:lastCash[i]);if(d){const f=document.createElement("span");f.className="fl";f.style.color=d>0?"#7dff5a":"#ff6b8b";f.textContent=(d>0?"+":"−")+"₹"+Math.abs(d);$("pl"+i).appendChild(f)}lastCash[i]=p.cash});
+ const c=s.P[s.cur];$("cn").innerHTML=s.ph=="lobby"?"Waiting for players… "+s.P.length+"/8 (need 2+ to start)":s.ph=="over"?"🏆 "+esc(s.P[s.win].n)+" WINS!":`<span style="color:${c.c}">${esc(c.n)}</span>’s turn`;
+ $("log").innerHTML=s.log.slice(-9).reverse().map(esc).join("<br>");ctl()}
+function btn(l,f,c,box){const b=document.createElement("button");b.className="btn "+(c||"");b.textContent=l;b.onclick=()=>{beep(520,.08);f()};(box||$("act")).appendChild(b)}
+function ctl(){const s=disp,a=$("act"),z=$("cact");a.innerHTML="";z.innerHTML="";$("hint").textContent="";mineUI();trUI();if(!s)return;const mi=s.P.findIndex(p=>p.id==me);
+ if(s.ph=="lobby"){if(mi==0&&s.P.length>=2)btn("▶ START NOW ("+s.P.length+" players)",startGame,"go",z);$("hint").textContent=s.P.length<2?"Waiting for a 2nd player… share room code “"+room+"”":mi==0?"Starting automatically – or press START NOW.":"Starting automatically…";return}
+ if(s.ph=="over"){if(mi==0)btn("Play again",()=>cm(x=>{const P=x.P.map(p=>({...p,pos:0,cash:x.cash,j:-1,out:0,lp:0}));Object.assign(x,fresh(),{P,ph:"roll",multi:P.length>1,v:x.v,bk:x.bk,dbx:x.dbx})}),"",z);return}
+ if(s.ph=="auction"&&s.au){const a=s.au;$("hint").textContent="🔨 Highest bid: "+(a.hb>=0?"₹"+a.bid+" by "+s.P[a.hb].n:"none yet")+" – the auction closes 12s after the last bid.";
+  if(mi>=0&&!s.P[mi].out&&!busy&&S&&S.v===s.v)[100,500,1000].forEach(i=>{if(s.P[mi].cash>=a.bid+i)btn("+₹"+i,()=>cm(x=>bid(x,mi,i)),"go",z)});return}
+ if(busy||!S||S.v!==s.v||mi!=s.cur){$("hint").textContent=busy?"…":"Waiting for "+s.P[s.cur].n+"…";return}
+ const p=s.P[mi];
+ if(s.ph=="roll"){btn("🎲 ROLL",()=>cm(x=>x.ph=="roll"?doRoll(x):false),"go",z);
+  if(p.j>=0&&p.cash>=1000)btn("Pay ₹1000 · leave jail",()=>cm(x=>{if(x.ph!="roll")return false;pay(x,x.cur,1000,null);x.P[x.cur].j=-1;ev(x,p.n+" pays ₹1000 and walks free","loss",x.cur)}),"alt",z);
+  if(p.j>=0)$("hint").textContent="In Central Jail – roll a double or pay ₹1000.";
+  let nb=0;for(const k in s.O){const c=canBuild(s,k,mi);if(c&&p.cash>=c){nb++;btn("🏗 "+BL[s.O[k].h].e+" "+BL[s.O[k].h].n+" · "+T[k].n+" ₹"+c,()=>cm(x=>build(x,k)),"alt")}}
+  if(nb)$("hint").textContent="Build before you roll, or just roll!";else if(!p.lp&&p.j<0)$("hint").textContent="🔒 Pass START once to unlock buying properties."}
+ if(s.ph=="buy"){const t=T[p.pos];
+  btn("Buy "+t.n+" ₹"+t.p,()=>cm(x=>{const q=x.P[x.cur],tt=T[q.pos];if(x.ph!="buy"||!q.lp||q.cash<tt.p)return false;q.cash-=tt.p;x.O[q.pos]={o:x.cur,h:0,t:x.bk=="off"?0:3,b:x.tn};ev(x,q.n+" buys "+tt.n+"!","buy",x.cur);endT(x)}),"go",z);
+  btn("Skip → Auction",()=>cm(x=>{if(x.ph!="buy")return false;startAuction(x)}),"red",z)}}
+/* ---- installable app (PWA) + keep screen awake ---- */
+let dip,wl;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").style.display="inline-block"});
+$("inst").onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$("inst").style.display="none"};
+addEventListener("appinstalled",()=>{$("inst").style.display="none"});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)$("iosh").style.display="block";
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&$("game").style.display=="flex")keepAwake()});
+for(let i=0;i<60;i++){const e=document.createElement("i");e.className="st";e.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s`;$("stars").appendChild(e)}
+</script></body></html>
